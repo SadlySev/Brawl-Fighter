@@ -1,4 +1,5 @@
-## https://github.com/SadlySev/Brawl-Fighter.gitfile:///data/user/0/com.foxdebug.acodefree/files/public/Brawl-Fighter/Readme.md
+## https://github.com/SadlySev/Brawl-Fighter.git
+# If you want push change, you will need to pull request!!!
 
 ### push an existing repository from the command line
 ```bash
