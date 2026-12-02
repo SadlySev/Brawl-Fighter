@@ -7,10 +7,6 @@ A quick reference guide for everyday Git workflows, including setup, daily chang
 To use git push/pull remote On Acode, you will need a Personal Access Token(PAT) on GitHub
 Go to settings > Developer settings > Personal access tokens
 After you generate the token, Look at [Readme.md](./Readme.md)
-```bash
-git config --global credential.helper cache
-Verification : git conf   --global credential.helper > output cache
-```
 
 
 ## 1. Initial Setup & Configuration

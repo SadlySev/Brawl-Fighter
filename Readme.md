@@ -1,4 +1,4 @@
-## https://github.com/SadlySev/Brawl-Fighter.git
+## https://github.com/SadlySev/Brawl-Fighter.gitfile:///data/user/0/com.foxdebug.acodefree/files/public/Brawl-Fighter/Readme.md
 
 ### push an existing repository from the command line
 ```bash
@@ -11,6 +11,9 @@ git push -u origin main
 GitHub does not accept account passwords for Git operations. Use **SSH keys** (recommended) or a **Personal Access Token (PAT)** so you can push without typing credentials every time.
 
 ---
+
+### apk add openssh
+### use ssh -T git@github.com to test if your key work
 
 ## Option 1: SSH Key (Best & Permanent)
 Generates a key file on your device so Git authenticates automatically.
