@@ -44,33 +44,6 @@ git push
 
 ---
 
-## Option 2: Personal Access Token (HTTPS)
-If you prefer `https://` URLs, generate a token on GitHub (**Settings > Developer settings > Personal access tokens**) with `repo` / **Contents: Read and write** permission, then choose how Git remembers it:
-
-### A. `cache` (Temporary in Memory — Safer)
-Saves your token in RAM for **15 minutes** (cleared when timeout ends or Acode closes).
-```bash
-git config --global credential.helper cache
-```
-*Optional custom timeout (e.g., 1 hour = `3600` seconds):*
-```bash
-git config --global credential.helper "cache --timeout=3600"
-```
-*Clear cached token immediately:*
-```bash
-git credential-cache exit
-```
-
-### B. `store` (Permanent on Disk — Convenient)
-Saves your token permanently in `~/.git-credentials` (plain text) so you only enter it once.
-```bash
-git config --global credential.helper store
-```
-
-### First Push (Both `cache` & `store`)
-Run `git push`, enter your **GitHub username**, and paste your **Personal Access Token** when asked for a password.
-
----
 
 ## Quick Comparison
 
