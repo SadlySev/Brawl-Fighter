@@ -1,17 +1,5 @@
-# Essential Git Commands Cheat Sheet
-
-A quick reference guide for everyday Git workflows, including setup, daily changes, syncing, branching, and undoing mistakes.
-
----
-
-To use git push/pull remote On Acode, you will need a Personal Access Token(PAT) on GitHub
-Go to settings > Developer settings > Personal access tokens
-After you generate the token, Look at [Readme.md](./Readme.md)
-
-
 ## 1. Initial Setup & Configuration
 Configure your identity and preferences once on a new device.
-
 | Command | Description |
 | :--- | :--- |
 | `git config --global user.name "Your Name"` | Set the name attached to your commits |
@@ -31,7 +19,7 @@ Create a new local repository or download an existing one.
 ---
 
 ## 3. Daily Workflow (Stage & Commit)
-Track changes and save snapshots of your work locally.
+Track changes and save snapshots of your work <b>locally</b>.
 
 | Command | Description |
 | :--- | :--- |

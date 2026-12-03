@@ -1,22 +1,16 @@
 ## https://github.com/SadlySev/Brawl-Fighter.git
-# If you want push change, you will need to pull request!!!
-
-### push an existing repository from the command line
-```bash
-git remote add origin https://github.com/SadlySev/Brawl-Fighter.git
-git branch -M main
-git push -u origin main
-```
 # Git Authentication in Acode (Quick Guide)
 
-GitHub does not accept account passwords for Git operations. Use **SSH keys** (recommended) or a **Personal Access Token (PAT)** so you can push without typing credentials every time.
+GitHub does not accept account passwords for Git operations. Use **SSH keys** (recommended) so you can push without typing credentials every time.
 
 ---
 
-### apk add openssh
-### use ssh -T git@github.com to test if your key work
+### Requirement in terminal
+- apk add openssh
+- apk add git
+- other related package
 
-## Option 1: SSH Key (Best & Permanent)
+## SSH Key (Best & Permanent)
 Generates a key file on your device so Git authenticates automatically.
 
 ### 1. Generate the Key
@@ -39,43 +33,8 @@ Copy the entire output starting with `ssh-ed25519`.
 Inside your project folder:
 ```bash
 git remote set-url origin git@github.com:YOUR_USERNAME/YOUR_REPO.git
-git push
 ```
-
+### use ssh -T git@github.com to test if your key work
+After it said Hi! Your username you can use the push/pull/fetch on remote
 ---
 
-## Option 2: Personal Access Token (HTTPS)
-If you prefer `https://` URLs, generate a token on GitHub (**Settings > Developer settings > Personal access tokens**) with `repo` / **Contents: Read and write** permission, then choose how Git remembers it:
-
-### A. `cache` (Temporary in Memory — Safer)
-Saves your token in RAM for **15 minutes** (cleared when timeout ends or Acode closes).
-```bash
-git config --global credential.helper cache
-```
-*Optional custom timeout (e.g., 1 hour = `3600` seconds):*
-```bash
-git config --global credential.helper "cache --timeout=3600"
-```
-*Clear cached token immediately:*
-```bash
-git credential-cache exit
-```
-
-### B. `store` (Permanent on Disk — Convenient)
-Saves your token permanently in `~/.git-credentials` (plain text) so you only enter it once.
-```bash
-git config --global credential.helper store
-```
-
-### First Push (Both `cache` & `store`)
-Run `git push`, enter your **GitHub username**, and paste your **Personal Access Token** when asked for a password.
-
----
-
-## Quick Comparison
-
-| Method | Where Saved | Prompts Again? | Best For |
-| :--- | :--- | :--- | :--- |
-| **SSH Key** | `~/.ssh/` key pair | Never | Permanent, secure setup |
-| **`cache`** | RAM (Memory) | After timeout / restart | Shared devices or short sessions |
-| **`store`** | `~/.git-credentials` | Never | Personal device using HTTPS |
