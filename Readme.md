@@ -38,3 +38,14 @@ git remote set-url origin git@github.com:YOUR_USERNAME/YOUR_REPO.git
 After it said Hi! Your username you can use the push/pull/fetch on remote
 ---
 
+<<<<<<< HEAD
+=======
+
+## Quick Comparison
+
+| Method | Where Saved | Prompts Again? | Best For |
+| :--- | :--- | :--- | :--- |
+| **SSH Key** | `~/.ssh/` key pair | Never | Permanent, secure setup |
+| **`cache`** | RAM (Memory) | After timeout / restart | Shared devices or short sessions |
+| **`store`** | `~/.git-credentials` | Never | Personal device using HTTPS |
+>>>>>>> 012436b84a29ecf5ff8903e1739896f4cfade43f
