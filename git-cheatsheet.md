@@ -8,6 +8,82 @@ To use git push/pull remote On Acode, you will need a Personal Access Token(PAT)
 Go to settings > Developer settings > Personal access tokens
 After you generate the token, Look at [Readme.md](./Readme.md)
 
+# Git Pull Request Workflow (`Brawl-Fighter`)
+
+Direct pushes to `main` are blocked by repository rules. Follow these steps whenever making changes.
+
+---
+
+## 1. Sync `main` Before Starting
+Switch to `main` and download the latest changes from GitHub:
+
+```bash
+git checkout main
+git pull origin main
+```
+
+**Verify:** `git status` shows `On branch main` and `Your branch is up to date with 'origin/main'`.
+
+---
+
+## 2. Create a Feature Branch
+Create and switch to a new branch named after your task (e.g., `feat/add-combat` or `fix/readme`):
+
+```bash
+git checkout -b feat/your-change-name
+```
+
+**Verify:** `git branch` shows `*` next to `feat/your-change-name`.
+
+---
+
+## 3. Commit and Push Your Branch
+Make your edits, stage and commit them, then push the branch to GitHub:
+
+```bash
+git add .
+git commit -m "Describe your change"
+git push -u origin feat/your-change-name
+```
+
+**Verify:** The terminal prints a pull request URL (`https://github.com/SadlySev/Brawl-Fighter/pull/new/feat/your-change-name`).
+
+---
+
+## 4. Open and Merge the Pull Request on GitHub
+1. Open the URL printed in your terminal (or go to `https://github.com/SadlySev/Brawl-Fighter` and click **Compare & pull request**).
+2. Confirm **base** is `main` and **compare** is `feat/your-change-name`.
+3. Add a title and description, then click **Create pull request**.
+4. Wait for any required reviews or checks to pass, then click **Merge pull request** → **Confirm merge**.
+
+**Verify:** The pull request badge turns purple and reads **Merged**.
+
+---
+
+## 5. Clean Up Locally
+Switch back to `main`, pull the merged changes, and delete your local feature branch:
+
+```bash
+git checkout main
+git pull origin main
+git branch -d feat/your-change-name
+```
+
+**Verify:** `git branch` lists only `main`.
+
+---
+
+## Quick Fix: Accidentally Committed to `main`
+If `git push` fails with `GH013: Repository rule violations found for refs/heads/main`, move your unpushed commit to a new branch without losing your work:
+
+```bash
+git branch feat/my-changes
+git reset --hard origin/main
+git checkout feat/my-changes
+git push -u origin feat/my-changes
+```
+
+
 
 ## 1. Initial Setup & Configuration
 Configure your identity and preferences once on a new device.
