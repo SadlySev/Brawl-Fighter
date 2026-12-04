@@ -1,4 +1,4 @@
-## 1. Initial Setup & Configurationss
+## 1. Initial Setup & Configuration
 Configure your identity and preferences once on a new device.
 | Command | Description |
 | :--- | :--- |
