@@ -88,6 +88,7 @@ import { CHARACTER_DATA, CHARACTER_ART, ANIM_DEFS } from './characters/index.js'
                         bobY = 0,
                         leanX = 0,
                         blink = false,
+                        revealEyes = false,
                         capeWave = 0,
                         capeLift = 0,
                         leftArm = { x: 10, y: 15, w: 3, h: 6 },
@@ -105,13 +106,15 @@ import { CHARACTER_DATA, CHARACTER_ART, ANIM_DEFS } from './characters/index.js'
                     const ty = 13 + bobY;
 
                     const tailY = ty + 1 + capeLift;
-                    if (characterVisual.capeStyle === 'short') {
-                        px(f, tx - 4, tailY + capeWave, 5, 3, PAL.capeDark);
-                        px(f, tx - 8, tailY + 1 - capeWave, 5, 3, PAL.cape);
-                        px(f, tx - 10, tailY + 2 + capeWave, 3, 2, PAL.capeDark);
-                    } else {
-                        px(f, tx - 4, tailY + capeWave, 6, 8, PAL.capeDark);
-                        px(f, tx - 7, tailY + 2 - capeWave, 5, 8, PAL.cape);
+                    if (characterVisual.capeStyle !== 'none') {
+                        if (characterVisual.capeStyle === 'short') {
+                            px(f, tx - 4, tailY + capeWave, 5, 3, PAL.capeDark);
+                            px(f, tx - 8, tailY + 1 - capeWave, 5, 3, PAL.cape);
+                            px(f, tx - 10, tailY + 2 + capeWave, 3, 2, PAL.capeDark);
+                        } else {
+                            px(f, tx - 4, tailY + capeWave, 6, 8, PAL.capeDark);
+                            px(f, tx - 7, tailY + 2 - capeWave, 5, 8, PAL.cape);
+                        }
                     }
 
                     px(f, leftArm.x, leftArm.y + bobY, leftArm.w, leftArm.h, PAL.armorDark);
@@ -137,22 +140,33 @@ import { CHARACTER_DATA, CHARACTER_ART, ANIM_DEFS } from './characters/index.js'
                     px(f, hx - 1, hy - 1, 12, 4, PAL.hair);
                     px(f, hx - 1, hy + 2, 3, characterVisual.hairHeight, PAL.hair);
                     px(f, hx + 2, hy - 2, 7, 2, PAL.hairHi);
+                    if (characterVisual.spikedHair) {
+                        px(f, hx - 2, hy - 4, 3, 4, PAL.hair);
+                        px(f, hx + 1, hy - 6, 3, 5, PAL.hair);
+                        px(f, hx + 5, hy - 5, 4, 4, PAL.hairHi);
+                    }
                     if (characterVisual.decorated) {
                         px(f, hx + 1, hy - 3, 2, 3, PAL.trim);
                         px(f, hx, hy - 4, 2, 2, PAL.fxCore);
                     }
 
-                    if (blink) {
+                    if (characterVisual.blindfold && !revealEyes) {
+                        px(f, hx - 1, hy + 3, 12, 4, PAL.blindfold);
+                        px(f, hx - 2, hy + 4, 2, 2, PAL.blindfold);
+                    } else if (blink) {
                         px(f, hx + 6, hy + 5, 3, 1, PAL.outline);
                     } else {
                         px(f, hx + 6, hy + 4, 2, 3, '#ffffff');
                         px(f, hx + 7, hy + 4, 2, 3, PAL.eye);
+                        if (characterVisual.blindfold) {
+                            px(f, hx + 6, hy + 4, 3, 1, PAL.fxCore);
+                        }
                     }
 
                     px(f, rightArm.x, rightArm.y + bobY, rightArm.w, rightArm.h, PAL.armor);
                     px(f, rightArm.x, rightArm.y + rightArm.h - 2 + bobY, rightArm.w, 2, PAL.gauntlet);
 
-                    characterVisual.drawEquipment(px, f, bobY, swordPose, cannonPose, blasterPose, PAL);
+                    characterVisual.drawEquipment(px, f, bobY, swordPose, cannonPose, blasterPose, PAL, opts);
                 }
 
                 // IDLE (0..3)
@@ -343,7 +357,11 @@ import { CHARACTER_DATA, CHARACTER_ART, ANIM_DEFS } from './characters/index.js'
                 BRASS_P1: buildFighterSpriteSheet('BRASS', false),
                 BRASS_P2: buildFighterSpriteSheet('BRASS', true),
                 KITE_P1: buildFighterSpriteSheet('KITE', false),
-                KITE_P2: buildFighterSpriteSheet('KITE', true)
+                KITE_P2: buildFighterSpriteSheet('KITE', true),
+                GOJO_P1: buildFighterSpriteSheet('GOJO', false),
+                GOJO_P2: buildFighterSpriteSheet('GOJO', true),
+                SUKUNA_P1: buildFighterSpriteSheet('SUKUNA', false),
+                SUKUNA_P2: buildFighterSpriteSheet('SUKUNA', true)
             };
 
             // ------------------------------------------------------------------------
@@ -468,12 +486,12 @@ import { CHARACTER_DATA, CHARACTER_ART, ANIM_DEFS } from './characters/index.js'
                     const vx = f.facing * Math.cos(angle) * shot.speed;
                     const vy = Math.sin(angle) * shot.speed;
                     const vertical = Math.abs(vy) > Math.abs(vx);
-                    const w = vertical ? 10 : 24;
-                    const h = vertical ? 24 : 10;
+                    const w = shot.width || (vertical ? 10 : 24);
+                    const h = shot.height || (vertical ? 24 : 10);
 
                     projectiles.push({
                         ownerIndex: f.playerIndex,
-                        name: 'BLASTER_BOLT',
+                        name: shot.name || 'BLASTER_BOLT',
                         behavior: 'LINEAR',
                         x: vertical
                             ? f.x + f.w * 0.5 - w * 0.5
@@ -494,6 +512,7 @@ import { CHARACTER_DATA, CHARACTER_ART, ANIM_DEFS } from './characters/index.js'
                         hitstunFrames: move.hitstunFrames,
                         hitstopFrames: move.hitstopFrames,
                         shake: move.shake,
+                        reversePull: shot.reversePull || move.reversePull || false,
                         color: shot.color || '#a7f3d0',
                         life: shot.life || 1.4
                     });
@@ -765,6 +784,22 @@ import { CHARACTER_DATA, CHARACTER_ART, ANIM_DEFS } from './characters/index.js'
                 return 'NEUTRAL';
             }
 
+            function spawnDomainEyes(f, color) {
+                stageHazards.push({
+                    ownerIndex: f.playerIndex,
+                    type: 'DOMAIN_EYES',
+                    x: f.x,
+                    y: f.y,
+                    w: f.w,
+                    h: f.h,
+                    delay: 0,
+                    color,
+                    life: 1.5,
+                    maxLife: 1.5,
+                    hitApplied: true
+                });
+            }
+
             function executeMove(f, moveKey, isGravityCancel = false) {
                 const move = f.charData.moves[moveKey];
                 if (!move) return;
@@ -813,6 +848,12 @@ import { CHARACTER_DATA, CHARACTER_ART, ANIM_DEFS } from './characters/index.js'
                 f.multiHitStepsDone.clear();
                 f.parryTriggered = false;
                 f.specialActionTriggered = false;
+                if (
+                    move.specialTech === 'GOJO_UNLIMITED_VOID' ||
+                    move.specialTech === 'SUKUNA_MALEVOLENT_SHRINE'
+                ) {
+                    spawnDomainEyes(f, move.specialColor);
+                }
                 f.postAttackGravityTimer = 0;
                 setFighterState(f, move.anim);
 
@@ -1763,6 +1804,119 @@ if (move.specialTech === 'GRAV_MINE' && !f.specialActionTriggered && elapsedF >=
     triggerCallout(f, 'GRAVITY MINE!', '#38bdf8');
 }
 
+if (move.specialTech === 'SUKUNA_CURSED_RUSH' && !f.specialActionTriggered && elapsedF >= move.startupFrames) {
+    f.specialActionTriggered = true;
+    const startX = f.x;
+    const targetCenter = opponent.x + opponent.w * 0.5;
+    const fighterCenter = f.x + f.w * 0.5;
+    const inFront = Math.sign(targetCenter - fighterCenter) === f.facing && Math.abs(targetCenter - fighterCenter) < 360;
+    f.x = Math.max(
+        BLAST_ZONE.left + 12,
+        Math.min(
+            inFront ? opponent.x + f.facing * 32 : f.x + f.facing * 140,
+            BLAST_ZONE.right - f.w - 12
+        )
+    );
+    f.facing = targetCenter >= f.x + f.w * 0.5 ? 1 : -1;
+    spawnDust(startX + f.w * 0.5, f.y + f.h * 0.5, 12, '#dc2626');
+    spawnDust(f.x + f.w * 0.5, f.y + f.h * 0.5, 16, '#f87171');
+    triggerCallout(f, 'CURSED RUSH!', '#dc2626');
+}
+
+if (move.specialTech === 'SUKUNA_MALEVOLENT_SHRINE' && !f.specialActionTriggered && elapsedF >= move.startupFrames) {
+    f.specialActionTriggered = true;
+    const domainW = 340;
+    const domainH = 230;
+    stageHazards.push({
+        ownerIndex: f.playerIndex,
+        type: 'SUKUNA_SHRINE_DOMAIN',
+        x: f.x + f.w * 0.5 - domainW * 0.5,
+        y: f.y + f.h - domainH + 20,
+        w: domainW,
+        h: domainH,
+        delay: 0,
+        color: '#dc2626',
+        life: 1.05,
+        maxLife: 1.05,
+        hitApplied: true
+    });
+
+    for (let i = 0; i < 5; i++) {
+        stageHazards.push({
+            ownerIndex: f.playerIndex,
+            type: 'SUKUNA_SHRINE_CLEAVE',
+            name: move.name,
+            x: opponent.x - 18 + (i % 3) * 9,
+            y: opponent.y - 20 + (i % 2) * 12,
+            w: 76,
+            h: 48,
+            delay: 0.1 + i * 0.12,
+            damage: move.damage,
+            baseKB: move.baseKB,
+            kbScale: move.kbScale,
+            angleDeg: move.angleDeg,
+            hitstunFrames: move.hitstunFrames,
+            hitstopFrames: move.hitstopFrames,
+            shake: move.shake,
+            color: move.specialColor,
+            life: 0.14,
+            maxLife: 0.14,
+            hitApplied: false
+        });
+    }
+
+    triggerCallout(f, 'MALEVOLENT SHRINE!', move.specialColor);
+    spawnDust(opponent.x + opponent.w * 0.5, opponent.y + opponent.h * 0.5, 28, '#dc2626');
+}
+
+if (move.specialTech === 'SUKUNA_MAHORAGA_ADAPT' && !f.specialActionTriggered && elapsedF >= move.startupFrames) {
+    f.specialActionTriggered = true;
+    stageHazards.push({
+        ownerIndex: f.playerIndex,
+        type: 'SUKUNA_DHARMA_WHEEL',
+        x: f.x + f.w * 0.5 - 28,
+        y: f.y - 52,
+        w: 56,
+        h: 56,
+        delay: 0,
+        color: '#facc15',
+        life: 1.1,
+        maxLife: 1.1,
+        hitApplied: true
+    });
+    spawnDust(f.x + f.w * 0.5, f.y - 24, 18, '#fde047');
+    triggerCallout(f, 'MAHORAGA ADAPT!', move.specialColor);
+}
+
+if (move.specialTech === 'GOJO_UNLIMITED_VOID' && !f.specialActionTriggered && elapsedF >= move.startupFrames) {
+    f.specialActionTriggered = true;
+    const zoneW = 220;
+    const zoneH = 150;
+    stageHazards.push({
+        ownerIndex: f.playerIndex,
+        type: 'GOJO_UNLIMITED_VOID',
+        name: move.name,
+        x: opponent.x + opponent.w * 0.5 - zoneW * 0.5,
+        y: opponent.y + opponent.h * 0.5 - zoneH * 0.5,
+        w: zoneW,
+        h: zoneH,
+        delay: 0,
+        damage: move.damage,
+        baseKB: move.baseKB,
+        kbScale: move.kbScale,
+        angleDeg: move.angleDeg,
+        hitstunFrames: move.hitstunFrames,
+        hitstopFrames: move.hitstopFrames,
+        shake: move.shake,
+        color: move.specialColor,
+        life: 0.10,
+        maxLife: 0.10,
+        hitApplied: false
+    });
+    triggerCallout(f, 'UNLIMITED VOID!', move.specialColor);
+    spawnDust(opponent.x + opponent.w * 0.5, opponent.y + opponent.h * 0.5, 24, '#bae6fd');
+}
+
 // BRASS: recoil backward during the fuse, then blast forward through the target.
 if (move.specialTech === 'BRASS_BACKBLAST') {
     if (elapsedF < move.startupFrames) {
@@ -2241,6 +2395,29 @@ if (move.specialTech === 'WARP_DIVE' || move.specialTech === 'ORBITAL_SLAM') {
                             shake: proj.shake,
                             reversePull: proj.reversePull || false
                         });
+                        if (proj.name === 'SUKUNA_FUGA') {
+                            stageHazards.push({
+                                ownerIndex: proj.ownerIndex,
+                                type: 'SUKUNA_FUGA_PILLAR',
+                                name: 'DIVINE FLAME: FUGA',
+                                x: target.x - 20,
+                                y: target.y + target.h - 105,
+                                w: target.w + 40,
+                                h: 105,
+                                delay: 0.06,
+                                damage: 5.5,
+                                baseKB: 135,
+                                kbScale: 1.2,
+                                angleDeg: 76,
+                                hitstunFrames: 15,
+                                hitstopFrames: 5,
+                                shake: 7.0,
+                                color: '#f97316',
+                                life: 0.24,
+                                maxLife: 0.24,
+                                hitApplied: false
+                            });
+                        }
                         spawnDust(proj.x + proj.w * 0.5, proj.y + proj.h * 0.5, 16, proj.color);
                         projectiles.splice(i, 1);
                         continue;
@@ -2265,7 +2442,7 @@ if (move.specialTech === 'WARP_DIVE' || move.specialTech === 'ORBITAL_SLAM') {
                     }
 
                     haz.life -= dt;
-                    if (Math.random() < 0.45) {
+                    if (haz.type !== 'DOMAIN_EYES' && Math.random() < 0.45) {
                         spawnDust(haz.x + Math.random() * haz.w, haz.y + haz.h * 0.7, 1, haz.color);
                     }
 
@@ -2276,7 +2453,7 @@ if (move.specialTech === 'WARP_DIVE' || move.specialTech === 'ORBITAL_SLAM') {
                     if (!haz.hitApplied && !targetInvuln && rectsOverlap(haz, target)) {
                         haz.hitApplied = true;
                         applyAttackHit(owner, target, {
-                            name: haz.type === 'MAGMA_PILLAR' ? 'MAGMA PILLAR' : 'AETHER SHOCKWAVE',
+                            name: haz.name || (haz.type === 'MAGMA_PILLAR' ? 'MAGMA PILLAR' : 'AETHER SHOCKWAVE'),
                             tier: 'SPECIAL',
                             dirTag: 'UP',
                             specialColor: haz.color,
@@ -2753,7 +2930,174 @@ document.getElementById('select-p2-status').textContent = CHARACTER_DATA[gameSta
                         ctx.fill();
                     }
 
-                    if (gameState.showHitboxes) {
+                    if (haz.type === 'SUKUNA_FUGA_PILLAR') {
+                        const flameGrad = ctx.createLinearGradient(0, haz.y + haz.h, 0, haz.y);
+                        flameGrad.addColorStop(0, '#fef08a');
+                        flameGrad.addColorStop(0.35, '#f97316');
+                        flameGrad.addColorStop(1, 'rgba(127, 29, 29, 0.12)');
+                        ctx.fillStyle = flameGrad;
+                        ctx.beginPath();
+                        ctx.roundRect(haz.x + 5, haz.y, haz.w - 10, haz.h, [14, 14, 2, 2]);
+                        ctx.fill();
+                    }
+
+                    if (haz.type === 'SUKUNA_SHRINE_DOMAIN') {
+                        const centerX = haz.x + haz.w * 0.5;
+                        const centerY = haz.y + haz.h * 0.5;
+                        const pulse = 0.96 + Math.sin(simTimeSec * 12) * 0.04;
+                        ctx.fillStyle = 'rgba(69, 10, 10, 0.32)';
+                        ctx.strokeStyle = '#dc2626';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.ellipse(centerX, centerY, haz.w * 0.5 * pulse, haz.h * 0.5 * pulse, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.save();
+                        ctx.translate(centerX, haz.y + haz.h - 18);
+                        ctx.fillStyle = '#171016';
+                        ctx.strokeStyle = '#f87171';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(-29, 0);
+                        ctx.lineTo(-24, -45);
+                        ctx.lineTo(-34, -61);
+                        ctx.lineTo(-15, -52);
+                        ctx.lineTo(0, -72);
+                        ctx.lineTo(15, -52);
+                        ctx.lineTo(34, -61);
+                        ctx.lineTo(24, -45);
+                        ctx.lineTo(29, 0);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#dc2626';
+                        ctx.fillRect(-3, -54, 6, 4);
+                        ctx.fillRect(-15, -48, 4, 3);
+                        ctx.fillRect(11, -48, 4, 3);
+                        ctx.restore();
+                    }
+
+                    if (haz.type === 'SUKUNA_SHRINE_CLEAVE') {
+                        const fade = haz.life / haz.maxLife;
+                        const centerX = haz.x + haz.w * 0.5;
+                        const centerY = haz.y + haz.h * 0.5;
+                        ctx.save();
+                        ctx.translate(centerX, centerY);
+                        ctx.rotate((simTimeSec * 7 + centerX * 0.03) % Math.PI);
+                        ctx.globalAlpha *= fade;
+                        ctx.shadowColor = '#dc2626';
+                        ctx.shadowBlur = 12;
+                        ctx.strokeStyle = '#dc2626';
+                        ctx.lineWidth = 5;
+                        ctx.beginPath();
+                        ctx.moveTo(-haz.w * 0.5, 0);
+                        ctx.lineTo(haz.w * 0.5, 0);
+                        ctx.stroke();
+                        ctx.strokeStyle = '#fff7ed';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(-haz.w * 0.42, 0);
+                        ctx.lineTo(haz.w * 0.42, 0);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    if (haz.type === 'SUKUNA_DHARMA_WHEEL') {
+                        ctx.save();
+                        ctx.translate(haz.x + haz.w * 0.5, haz.y + haz.h * 0.5);
+                        ctx.rotate(simTimeSec * 2.8);
+                        ctx.strokeStyle = '#facc15';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, haz.w * 0.42, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, haz.w * 0.18, 0, Math.PI * 2);
+                        ctx.stroke();
+                        for (let spoke = 0; spoke < 8; spoke++) {
+                            const angle = spoke * Math.PI / 4;
+                            ctx.beginPath();
+                            ctx.moveTo(Math.cos(angle) * haz.w * 0.18, Math.sin(angle) * haz.h * 0.18);
+                            ctx.lineTo(Math.cos(angle) * haz.w * 0.42, Math.sin(angle) * haz.h * 0.42);
+                            ctx.stroke();
+                        }
+                        ctx.fillStyle = '#fff7ed';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+
+                    if (haz.type === 'GOJO_UNLIMITED_VOID') {
+                        const progress = 1 - haz.life / haz.maxLife;
+                        const radiusScale = 0.72 + progress * 0.28;
+                        const centerX = haz.x + haz.w * 0.5;
+                        const centerY = haz.y + haz.h * 0.5;
+                        ctx.fillStyle = 'rgba(8, 47, 73, 0.48)';
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.ellipse(centerX, centerY, haz.w * 0.5 * radiusScale, haz.h * 0.5 * radiusScale, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.strokeStyle = '#c084fc';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.ellipse(centerX, centerY, haz.w * 0.34 * radiusScale, haz.h * 0.34 * radiusScale, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    if (haz.type === 'DOMAIN_EYES') {
+                        const owner = fighters[haz.ownerIndex - 1];
+                        const centerX = owner.x + owner.w * 0.5;
+                        const centerY = owner.y + 13 + Math.sin(simTimeSec * 7) * 2;
+                        const pulse = 0.82 + Math.sin(simTimeSec * 12) * 0.12;
+                        ctx.globalAlpha *= pulse;
+
+                        for (const side of [-1, 1]) {
+                            ctx.save();
+                            ctx.translate(centerX + side * 36 * 6, centerY);
+                            ctx.scale(6, 6);
+                            ctx.shadowColor = haz.color;
+                            ctx.shadowBlur = 28;
+                            ctx.fillStyle = hexToRgba(haz.color, 0.65);
+                            ctx.strokeStyle = haz.color;
+                            ctx.lineWidth = 2.4;
+                            ctx.beginPath();
+                            ctx.moveTo(-21, 0);
+                            ctx.quadraticCurveTo(0, -15, 21, 0);
+                            ctx.quadraticCurveTo(0, 15, -21, 0);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.stroke();
+
+                            ctx.shadowBlur = 0;
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.beginPath();
+                            ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = haz.color;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, 4.4, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = '#0f172a';
+                            ctx.beginPath();
+                            ctx.ellipse(0, 0, 2, 3.8, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(-2.8, -3.2, 2, 2);
+                            ctx.restore();
+                        }
+                    }
+
+                    if (
+                        gameState.showHitboxes &&
+                        haz.type !== 'GOJO_UNLIMITED_VOID' &&
+                        haz.type !== 'SUKUNA_SHRINE_DOMAIN' &&
+                        haz.type !== 'SUKUNA_DHARMA_WHEEL' &&
+                        haz.type !== 'DOMAIN_EYES'
+                    ) {
                         ctx.fillStyle = hexToRgba(haz.color, 0.34);
                         ctx.strokeStyle = haz.color;
                         ctx.lineWidth = 2.5;
@@ -2795,15 +3139,98 @@ document.getElementById('select-p2-status').textContent = CHARACTER_DATA[gameSta
                         ctx.beginPath();
                         ctx.ellipse(3, 0, 6, 1.5, 0, 0, Math.PI * 2);
                         ctx.fill();
+                    } else if (proj.name === 'GOJO_CHANTED_RED') {
+                        ctx.translate(cx, cy);
+                        ctx.rotate(Math.atan2(proj.vy, proj.vx));
+                        ctx.shadowColor = proj.color;
+                        ctx.shadowBlur = 18;
+                        ctx.strokeStyle = proj.color;
+                        ctx.lineWidth = 8;
+                        ctx.beginPath();
+                        ctx.moveTo(-20, 0);
+                        ctx.lineTo(20, 0);
+                        ctx.stroke();
+                        ctx.strokeStyle = '#fff7ed';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(-14, 0);
+                        ctx.lineTo(17, 0);
+                        ctx.stroke();
+                    } else if (proj.name === 'SUKUNA_DISMANTLE') {
+                        ctx.translate(cx, cy);
+                        ctx.rotate(Math.atan2(proj.vy, proj.vx));
+                        ctx.shadowColor = '#dc2626';
+                        ctx.shadowBlur = 12;
+                        ctx.strokeStyle = '#dc2626';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 14, -0.75, 0.75);
+                        ctx.stroke();
+                        ctx.strokeStyle = '#fff7ed';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 12, -0.6, 0.6);
+                        ctx.stroke();
+                    } else if (proj.name === 'SUKUNA_FUGA') {
+                        ctx.translate(cx, cy);
+                        ctx.rotate(Math.atan2(proj.vy, proj.vx));
+                        ctx.shadowColor = '#f97316';
+                        ctx.shadowBlur = 16;
+                        ctx.fillStyle = '#f97316';
+                        ctx.beginPath();
+                        ctx.moveTo(-18, -4);
+                        ctx.lineTo(8, -4);
+                        ctx.lineTo(18, 0);
+                        ctx.lineTo(8, 4);
+                        ctx.lineTo(-18, 4);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillRect(-12, -1, 21, 2);
+                    } else if (proj.name === 'SUKUNA_WORLD_SLASH') {
+                        ctx.translate(cx, cy);
+                        ctx.rotate(Math.atan2(proj.vy, proj.vx));
+                        ctx.shadowColor = '#ef4444';
+                        ctx.shadowBlur = 16;
+                        ctx.strokeStyle = '#ef4444';
+                        ctx.lineWidth = 5;
+                        ctx.beginPath();
+                        ctx.moveTo(-26, 4);
+                        ctx.lineTo(-14, -4);
+                        ctx.lineTo(-5, 3);
+                        ctx.lineTo(5, -6);
+                        ctx.lineTo(14, 2);
+                        ctx.lineTo(26, -3);
+                        ctx.stroke();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(-24, 4);
+                        ctx.lineTo(-13, -3);
+                        ctx.lineTo(-5, 4);
+                        ctx.lineTo(5, -5);
+                        ctx.lineTo(14, 3);
+                        ctx.lineTo(24, -2);
+                        ctx.stroke();
                     } else {
-                        const orbGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 18);
+                        const radius = proj.name === 'GOJO_HOLLOW_PURPLE'
+                            ? 24
+                            : Math.max(12, Math.min(22, Math.min(proj.w, proj.h) * 0.5));
+                        const orbGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, radius);
                         orbGrad.addColorStop(0, '#ffffff');
                         orbGrad.addColorStop(0.5, proj.color);
-                        orbGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                        orbGrad.addColorStop(1, hexToRgba(proj.color, 0));
                         ctx.fillStyle = orbGrad;
                         ctx.beginPath();
-                        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+                        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
                         ctx.fill();
+                        if (proj.name === 'GOJO_HOLLOW_PURPLE') {
+                            ctx.strokeStyle = '#e9d5ff';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, radius * 0.7, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
                     }
 
                     if (gameState.showHitboxes) {

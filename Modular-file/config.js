@@ -53,7 +53,7 @@ export const REF_VIEW_W = 1760;
 export const REF_VIEW_H = 980;
 export const FRAME_W = 32;
 export const FRAME_H = 32;
-export const SPRITE_FRAMES = 52;
+export const SPRITE_FRAMES = 56;
 export const FPS = 60;
 export const FRAME_SEC = 1 / FPS;
 

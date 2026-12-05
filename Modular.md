@@ -15,6 +15,8 @@ Modular-file/
     ignis.js              IGNIS/TESLA character definition
     brass.js              BRASS character definition and animation overrides
     kite.js               KITE character definition and animation overrides
+    gojo.js                GOJO character definition and signature move animations
+    sukuna.js              SUKUNA character definition and signature move animations
 ```
 
 To add a fighter, copy a file from `Modular-file/characters/`, provide its move
